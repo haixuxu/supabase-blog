@@ -54,22 +54,34 @@ export default function NewPostPage() {
 
     setSaving(true)
     try {
+      console.log('Creating post with data:', formData)
+      
+      // 只传递 posts 表中存在的字段
+      const { categoryIds, tagIds, ...postData } = formData
       const post = await createPost({
-        ...formData,
+        ...postData,
         author_id: user.id
       })
 
       if (post) {
+        console.log('Post created successfully:', post)
+        
         // 设置分类和标签
-        await Promise.all([
-          setPostCategories(post.id, formData.categoryIds),
-          setPostTags(post.id, formData.tagIds)
+        const [categoriesResult, tagsResult] = await Promise.all([
+          setPostCategories(post.id, categoryIds),
+          setPostTags(post.id, tagIds)
         ])
 
+        console.log('Categories result:', categoriesResult)
+        console.log('Tags result:', tagsResult)
+
         router.push('/dashboard')
+      } else {
+        alert('创建文章失败，请重试')
       }
     } catch (error) {
       console.error('Error creating post:', error)
+      alert(`创建文章失败: ${error instanceof Error ? error.message : '未知错误'}`)
     } finally {
       setSaving(false)
     }

@@ -116,6 +116,8 @@ export async function getUserPosts(userId: string): Promise<PostWithDetails[]> {
 
 // 创建新文章
 export async function createPost(post: PostInsert): Promise<Post | null> {
+  console.log('Creating post with data:', post)
+  
   const { data, error } = await supabase
     .from('posts')
     .insert(post)
@@ -124,9 +126,16 @@ export async function createPost(post: PostInsert): Promise<Post | null> {
 
   if (error) {
     console.error('Error creating post:', error)
+    console.error('Error details:', {
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+      code: error.code
+    })
     return null
   }
 
+  console.log('Post created successfully:', data)
   return data
 }
 
