@@ -8,11 +8,10 @@
     "start": "next start",
     "lint": "next lint",
     "import-posts": "node scripts/import-posts.mjs",
-    "test-import": "node scripts/test-import.mjs",
+    "test-import": "node scripts/test-import-single.mjs",
     "create-posts": "node scripts/create-sample-posts.mjs",
     "import-all": "node scripts/import-all-posts.mjs",
-    "check-rls": "node scripts/fix-rls-policy.mjs",
-    "test-import": "node scripts/test-import-single.mjs"
+    "check-rls": "node scripts/fix-rls-policy.mjs"
   },
   "dependencies": {
     "@supabase/auth-helpers-nextjs": "^0.10.0",
@@ -22,7 +21,12 @@
     "@supabase/supabase-js": "^2.58.0",
     "next": "15.5.4",
     "react": "^18",
-    "react-dom": "^18"
+    "react-dom": "^18",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-raw": "^7.0.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",

@@ -3,6 +3,7 @@ import { getPostBySlug } from '@/lib/blog'
 import Link from 'next/link'
 import Comments from '@/components/Comments'
 import Analytics from '@/components/Analytics'
+import MarkdownRenderer from '@/components/MarkdownRenderer'
 import { Metadata } from 'next'
 
 interface PostPageProps {
@@ -108,10 +109,7 @@ export default async function PostPage({ params }: PostPageProps) {
               )}
             </div>
 
-            <div 
-              className="prose prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
+            <MarkdownRenderer content={post.content} />
           </div>
         </article>
 

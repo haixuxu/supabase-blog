@@ -7,6 +7,7 @@ import { createPost, setPostCategories, setPostTags, generateSlug } from '@/lib/
 import { getCategories, getTags } from '@/lib/blog'
 import { Category, Tag } from '@/types/database'
 import ImageUpload from '@/components/ImageUpload'
+import MarkdownEditor from '@/components/MarkdownEditor'
 
 export default function NewPostPage() {
   const router = useRouter()
@@ -151,16 +152,13 @@ export default function NewPostPage() {
 
                 <div>
                   <label htmlFor="content" className="block text-sm font-medium text-gray-700 mb-2">
-                    文章内容 *
+                    文章内容 * (支持 Markdown 格式)
                   </label>
-                  <textarea
-                    id="content"
+                  <MarkdownEditor
                     value={formData.content}
-                    onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-                    required
-                    rows={15}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
-                    placeholder="输入文章内容（支持HTML格式）"
+                    onChange={(content) => setFormData(prev => ({ ...prev, content }))}
+                    placeholder="输入文章内容（支持 Markdown 格式）"
+                    className="min-h-96"
                   />
                 </div>
               </div>
