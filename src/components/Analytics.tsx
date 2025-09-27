@@ -29,8 +29,8 @@ export default function Analytics({ postId }: AnalyticsProps) {
           .insert({
             post_id: postId,
             ip_address: '127.0.0.1', // 在实际应用中，应该从请求中获取真实IP
-            user_agent: navigator.userAgent,
-            referer: document.referrer
+            user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+            referer: typeof document !== 'undefined' ? document.referrer : ''
           })
       } catch (error) {
         console.error('Error recording page view:', error)
