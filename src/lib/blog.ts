@@ -262,3 +262,95 @@ export function generateSlug(title: string): string {
     .replace(/-+/g, '-')
     .trim()
 }
+
+// 分类管理函数
+export async function createCategory(category: CategoryInsert): Promise<Category | null> {
+  const { data, error } = await supabase
+    .from('categories')
+    .insert(category)
+    .select()
+    .single()
+
+  if (error) {
+    console.error('Error creating category:', error)
+    return null
+  }
+
+  return data
+}
+
+export async function updateCategory(id: string, updates: CategoryUpdate): Promise<Category | null> {
+  const { data, error } = await supabase
+    .from('categories')
+    .update(updates)
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) {
+    console.error('Error updating category:', error)
+    return null
+  }
+
+  return data
+}
+
+export async function deleteCategory(id: string): Promise<boolean> {
+  const { error } = await supabase
+    .from('categories')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    console.error('Error deleting category:', error)
+    return false
+  }
+
+  return true
+}
+
+// 标签管理函数
+export async function createTag(tag: TagInsert): Promise<Tag | null> {
+  const { data, error } = await supabase
+    .from('tags')
+    .insert(tag)
+    .select()
+    .single()
+
+  if (error) {
+    console.error('Error creating tag:', error)
+    return null
+  }
+
+  return data
+}
+
+export async function updateTag(id: string, updates: TagUpdate): Promise<Tag | null> {
+  const { data, error } = await supabase
+    .from('tags')
+    .update(updates)
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) {
+    console.error('Error updating tag:', error)
+    return null
+  }
+
+  return data
+}
+
+export async function deleteTag(id: string): Promise<boolean> {
+  const { error } = await supabase
+    .from('tags')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    console.error('Error deleting tag:', error)
+    return false
+  }
+
+  return true
+}

@@ -182,13 +182,13 @@ export default function DashboardPage() {
                 写新文章
               </Link>
               <Link
-                href="/categories"
+                href="/dashboard/categories"
                 className="block w-full text-center border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-50 transition-colors"
               >
                 管理分类
               </Link>
               <Link
-                href="/tags"
+                href="/dashboard/tags"
                 className="block w-full text-center border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-50 transition-colors"
               >
                 管理标签
