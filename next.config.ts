@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },
+  // 解决多个锁文件警告
+  outputFileTracingRoot: process.cwd(),
 };
 
 export default nextConfig;
