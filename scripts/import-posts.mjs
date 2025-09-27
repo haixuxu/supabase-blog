@@ -7,6 +7,26 @@
 
 import { createClient } from '@supabase/supabase-js';
 import https from 'https';
+import { readFileSync } from 'fs';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+// 加载环境变量
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const envPath = join(__dirname, '..', '.env.local');
+
+try {
+  const envFile = readFileSync(envPath, 'utf8');
+  envFile.split('\n').forEach(line => {
+    const [key, value] = line.split('=');
+    if (key && value) {
+      process.env[key.trim()] = value.trim();
+    }
+  });
+} catch (error) {
+  console.log('⚠️  无法读取 .env.local 文件，尝试使用系统环境变量');
+}
 
 // 从环境变量获取 Supabase 配置
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -235,7 +255,7 @@ async function importPost(postData) {
       return;
     }
     
-    // 创建文章
+    // 创建文章（使用服务端密钥绕过 RLS）
     const { data: post, error: postError } = await supabase
       .from('posts')
       .insert({
@@ -244,6 +264,7 @@ async function importPost(postData) {
         content: postData.content,
         excerpt,
         published: true,
+        author_id: null, // 设置为 null 表示系统导入
         created_at: new Date(postData.date).toISOString()
       })
       .select('id')

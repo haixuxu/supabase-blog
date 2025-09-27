@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "next lint",
     "import-posts": "node scripts/import-posts.mjs",
-    "test-import": "node scripts/test-import.mjs"
+    "test-import": "node scripts/test-import.mjs",
+    "create-posts": "node scripts/create-sample-posts.mjs",
+    "import-all": "node scripts/import-all-posts.mjs",
+    "check-rls": "node scripts/fix-rls-policy.mjs",
+    "test-import": "node scripts/test-import-single.mjs"
   },
   "dependencies": {
     "@supabase/auth-helpers-nextjs": "^0.10.0",
