@@ -3,43 +3,42 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { PostWithDetails } from '@/types/database'
-import { getUserPosts, deletePost } from '@/lib/blog'
+import { getUserPosts, getCategories, getTags } from '@/lib/blog'
+import { Category, Tag } from '@/types/database'
 import Link from 'next/link'
 
 export default function DashboardPage() {
-  const { user, signOut } = useAuth()
+  const { user } = useAuth()
   const [posts, setPosts] = useState<PostWithDetails[]>([])
-  const [postsLoading, setPostsLoading] = useState(true)
+  const [categories, setCategories] = useState<Category[]>([])
+  const [tags, setTags] = useState<Tag[]>([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (user) {
-      const fetchPosts = async () => {
-        const data = await getUserPosts(user.id)
-        setPosts(data)
-        setPostsLoading(false)
+      const fetchData = async () => {
+        try {
+          const [postsData, categoriesData, tagsData] = await Promise.all([
+            getUserPosts(user.id),
+            getCategories(),
+            getTags()
+          ])
+          setPosts(postsData)
+          setCategories(categoriesData)
+          setTags(tagsData)
+        } catch (error) {
+          console.error('Error fetching data:', error)
+        } finally {
+          setLoading(false)
+        }
       }
-      fetchPosts()
+      fetchData()
     }
   }, [user])
 
-  const handleSignOut = async () => {
-    await signOut()
-  }
-
-  const handleDeletePost = async (postId: string) => {
-    if (confirm('确定要删除这篇文章吗？此操作无法撤销。')) {
-      const success = await deletePost(postId)
-      if (success) {
-        // 重新加载文章列表
-        const data = await getUserPosts(user!.id)
-        setPosts(data)
-      }
-    }
-  }
-
-  if (postsLoading) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">加载中...</p>
@@ -48,165 +47,239 @@ export default function DashboardPage() {
     )
   }
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">请先登录</h1>
-          <p className="text-gray-600">您需要登录才能访问管理后台</p>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">管理后台</h1>
-          <p className="text-gray-600">管理您的文章和内容</p>
-        </div>
+    <div>
+      <div>
 
-        <div className="bg-white rounded-lg shadow p-6 mb-8">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold text-gray-900">我的文章</h2>
-            <Link
-              href="/dashboard/posts/new"
-              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
-            >
-              写新文章
-            </Link>
+        {/* 统计卡片 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border border-gray-100">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-500 mb-1">总文章数</p>
+                <p className="text-3xl font-bold text-gray-900">{posts.length}</p>
+              </div>
+              <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <span className="text-2xl">📝</span>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center text-sm text-gray-600">
+              <span className="text-green-500">📈</span>
+              <span className="ml-1">所有文章</span>
+            </div>
           </div>
 
-          {posts.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-gray-600 mb-4">您还没有创建任何文章</p>
-              <Link
-                href="/dashboard/posts/new"
-                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
-              >
-                开始写第一篇文章
-              </Link>
+          <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border border-gray-100">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-500 mb-1">已发布</p>
+                <p className="text-3xl font-bold text-green-600">{posts.filter(p => p.published).length}</p>
+              </div>
+              <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                <span className="text-2xl">✅</span>
+              </div>
             </div>
-          ) : (
-            <div className="space-y-4">
-              {posts.map((post) => (
-                <div key={post.id} className="border rounded-lg p-4 hover:bg-gray-50">
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-medium text-gray-900 mb-2">
+            <div className="mt-4 flex items-center text-sm text-gray-600">
+              <span className="text-green-500">📈</span>
+              <span className="ml-1">公开可见</span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border border-gray-100">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-500 mb-1">草稿</p>
+                <p className="text-3xl font-bold text-yellow-600">{posts.filter(p => !p.published).length}</p>
+              </div>
+              <div className="w-12 h-12 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
+                <span className="text-2xl">⏳</span>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center text-sm text-gray-600">
+              <span className="text-yellow-500">📝</span>
+              <span className="ml-1">待发布</span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 p-6 border border-gray-100">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-500 mb-1">标签数</p>
+                <p className="text-3xl font-bold text-purple-600">{tags.length}</p>
+              </div>
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                <span className="text-2xl">🏷️</span>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center text-sm text-gray-600">
+              <span className="text-purple-500">🎨</span>
+              <span className="ml-1">分类标签</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* 最近文章 */}
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+            <div className="px-6 py-5 bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <span className="text-2xl">📄</span>
+                  <h3 className="text-lg font-semibold text-gray-900">最近文章</h3>
+                </div>
+                <Link
+                  href="/dashboard/posts"
+                  prefetch={true}
+                  className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center space-x-1"
+                >
+                  <span>查看全部</span>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+            <div className="divide-y divide-gray-100">
+              {posts.slice(0, 5).map((post) => (
+                <div key={post.id} className="px-6 py-4 hover:bg-gray-50 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-medium text-gray-900 truncate">
                         <Link
                           href={`/posts/${post.slug}`}
-                          className="hover:text-blue-600"
+                          className="hover:text-blue-600 transition-colors"
                         >
                           {post.title}
                         </Link>
-                      </h3>
-                      <p className="text-gray-600 text-sm mb-2">
-                        {post.excerpt || '暂无摘要'}
+                      </h4>
+                      <p className="text-sm text-gray-500 mt-1 flex items-center space-x-2">
+                        <span>📅</span>
+                        <span>{new Date(post.created_at).toLocaleDateString('zh-CN')}</span>
                       </p>
-                      <div className="flex items-center space-x-4 text-sm text-gray-500">
-                        <span className={`px-2 py-1 rounded text-xs ${
-                          post.published 
-                            ? 'bg-green-100 text-green-800' 
-                            : 'bg-yellow-100 text-yellow-800'
-                        }`}>
-                          {post.published ? '已发布' : '草稿'}
-                        </span>
-                        <span>
-                          {new Date(post.created_at).toLocaleDateString('zh-CN')}
-                        </span>
-                        <div className="flex space-x-2">
-                          {post.categories.map((category) => (
-                            <span
-                              key={category.id}
-                              className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded"
-                            >
-                              {category.name}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
                     </div>
-                    <div className="flex space-x-2 ml-4">
-                      <Link
-                        href={`/dashboard/posts/${post.id}/edit`}
-                        className="text-blue-600 hover:text-blue-800 text-sm"
-                      >
-                        编辑
-                      </Link>
-                      <button 
-                        onClick={() => handleDeletePost(post.id)}
-                        className="text-red-600 hover:text-red-800 text-sm"
-                      >
-                        删除
-                      </button>
-                    </div>
+                    <span className={`ml-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+                      post.published 
+                        ? 'bg-green-100 text-green-700 border border-green-200' 
+                        : 'bg-yellow-100 text-yellow-700 border border-yellow-200'
+                    }`}>
+                      {post.published ? '✅ 已发布' : '⏳ 草稿'}
+                    </span>
                   </div>
                 </div>
               ))}
-            </div>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">文章统计</h3>
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600">总文章数</span>
-                <span className="font-medium">{posts.length}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">已发布</span>
-                <span className="font-medium text-green-600">
-                  {posts.filter(p => p.published).length}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">草稿</span>
-                <span className="font-medium text-yellow-600">
-                  {posts.filter(p => !p.published).length}
-                </span>
-              </div>
+              {posts.length === 0 && (
+                <div className="px-6 py-12 text-center">
+                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span className="text-2xl">📝</span>
+                  </div>
+                  <p className="text-gray-500 mb-4">还没有文章</p>
+                  <Link
+                    href="/dashboard/posts/new"
+                    prefetch={true}
+                    className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                  >
+                    <span className="mr-2">✍️</span>
+                    创建第一篇文章
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">快速操作</h3>
-            <div className="space-y-2">
-              <Link
-                href="/dashboard/posts/new"
-                className="block w-full text-center bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors"
-              >
-                写新文章
-              </Link>
-              <Link
-                href="/dashboard/categories"
-                className="block w-full text-center border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                管理分类
-              </Link>
-              <Link
-                href="/dashboard/tags"
-                className="block w-full text-center border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                管理标签
-              </Link>
+          {/* 分类和标签 */}
+          <div className="space-y-6">
+            {/* 分类 */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+              <div className="px-6 py-5 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-2xl">📁</span>
+                    <h3 className="text-lg font-semibold text-gray-900">分类</h3>
+                  </div>
+                  <Link
+                    href="/dashboard/categories"
+                    prefetch={true}
+                    className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center space-x-1"
+                  >
+                    <span>管理</span>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+              <div className="px-6 py-4">
+                {categories.length > 0 ? (
+                  <div className="space-y-3">
+                    {categories.slice(0, 5).map((category) => (
+                      <div key={category.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-sm font-medium text-gray-900">{category.name}</span>
+                        </div>
+                        <span className="text-xs text-gray-500 bg-white px-2 py-1 rounded-full">
+                          {posts.filter(p => p.categories.some(c => c.id === category.id)).length} 篇
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <span className="text-xl">📁</span>
+                    </div>
+                    <p className="text-sm text-gray-500">还没有分类</p>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">系统信息</h3>
-            <div className="space-y-2 text-sm text-gray-600">
-              <div>用户：{user.email}</div>
-              <div>登录时间：{new Date().toLocaleDateString('zh-CN')}</div>
-              <button
-                onClick={handleSignOut}
-                className="block w-full text-center bg-red-600 text-white py-2 px-4 rounded-md hover:bg-red-700 transition-colors mt-4"
-              >
-                退出登录
-              </button>
+            {/* 标签 */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+              <div className="px-6 py-5 bg-gradient-to-r from-purple-50 to-pink-50 border-b border-gray-200">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-2xl">🏷️</span>
+                    <h3 className="text-lg font-semibold text-gray-900">标签</h3>
+                  </div>
+                  <Link
+                    href="/dashboard/tags"
+                    prefetch={true}
+                    className="text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center space-x-1"
+                  >
+                    <span>管理</span>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+              <div className="px-6 py-4">
+                {tags.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {tags.slice(0, 10).map((tag) => (
+                      <span
+                        key={tag.id}
+                        className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border"
+                        style={{
+                          backgroundColor: `${tag.color}15`,
+                          color: tag.color,
+                          borderColor: `${tag.color}30`
+                        }}
+                      >
+                        #{tag.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <span className="text-xl">🏷️</span>
+                    </div>
+                    <p className="text-sm text-gray-500">还没有标签</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

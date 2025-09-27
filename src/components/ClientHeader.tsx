@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth'
 import AuthModal from './AuthModal'
 import SearchBar from './SearchBar'
 import ThemeToggle from './ThemeToggle'
+import Link from 'next/link'
 
 export default function ClientHeader() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
@@ -21,21 +22,21 @@ export default function ClientHeader() {
       </div>
 
       <nav className="hidden md:flex space-x-8">
-        <a href="/" className="text-gray-700 hover:text-gray-900">
+        <Link href="/" prefetch={true} className="text-gray-700 hover:text-gray-900">
           首页
-        </a>
-        <a href="/posts" className="text-gray-700 hover:text-gray-900">
+        </Link>
+        <Link href="/posts" prefetch={true} className="text-gray-700 hover:text-gray-900">
           文章
-        </a>
-        <a href="/categories" className="text-gray-700 hover:text-gray-900">
+        </Link>
+        <Link href="/categories" prefetch={true} className="text-gray-700 hover:text-gray-900">
           分类
-        </a>
-        <a href="/tags" className="text-gray-700 hover:text-gray-900">
+        </Link>
+        <Link href="/tags" prefetch={true} className="text-gray-700 hover:text-gray-900">
           标签
-        </a>
-        <a href="/about" className="text-gray-700 hover:text-gray-900">
+        </Link>
+        <Link href="/about" prefetch={true} className="text-gray-700 hover:text-gray-900">
           关于
-        </a>
+        </Link>
       </nav>
 
       <div className="flex items-center space-x-4">
@@ -43,12 +44,13 @@ export default function ClientHeader() {
         
         {user ? (
           <div className="flex items-center space-x-4">
-            <a
+            <Link
               href="/dashboard"
+              prefetch={true}
               className="text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
             >
               管理
-            </a>
+            </Link>
             <span className="text-sm text-gray-600 dark:text-gray-400">
               {user.email}
             </span>

@@ -6,7 +6,7 @@ import { getCategories, createCategory, updateCategory, deleteCategory } from '@
 import { Category, CategoryInsert, CategoryUpdate } from '@/types/database'
 
 export default function CategoriesPage() {
-  const { user, loading } = useAuth()
+  const { user } = useAuth()
   const [categories, setCategories] = useState<Category[]>([])
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -114,9 +114,9 @@ export default function CategoriesPage() {
     setShowForm(false)
   }
 
-  if (loading || loadingCategories) {
+  if (loadingCategories) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">加载中...</p>
@@ -125,33 +125,19 @@ export default function CategoriesPage() {
     )
   }
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">请先登录</h1>
-          <p className="text-gray-600">您需要登录才能管理分类</p>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-4">分类管理</h1>
-              <p className="text-gray-600">管理博客文章分类</p>
-            </div>
-            <button
-              onClick={() => setShowForm(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-            >
-              添加分类
-            </button>
-          </div>
+    <div>
+      <div>
+        <div className="mb-8 flex justify-end">
+          <button
+            onClick={() => setShowForm(true)}
+            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center"
+          >
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            添加分类
+          </button>
         </div>
 
         {showForm && (

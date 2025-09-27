@@ -16,7 +16,7 @@ interface EditPostPageProps {
 
 export default function EditPostPage({ params }: EditPostPageProps) {
   const router = useRouter()
-  const { user, loading } = useAuth()
+  const { user } = useAuth()
   const [categories, setCategories] = useState<Category[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [post, setPost] = useState<PostWithDetails | null>(null)
@@ -110,9 +110,9 @@ export default function EditPostPage({ params }: EditPostPageProps) {
     }
   }
 
-  if (loading || loadingPost) {
+  if (loadingPost) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">加载中...</p>
@@ -123,7 +123,7 @@ export default function EditPostPage({ params }: EditPostPageProps) {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">请先登录</h1>
           <p className="text-gray-600">您需要登录才能编辑文章</p>
@@ -134,7 +134,7 @@ export default function EditPostPage({ params }: EditPostPageProps) {
 
   if (!post) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">文章不存在</h1>
           <p className="text-gray-600">找不到要编辑的文章</p>
@@ -144,12 +144,8 @@ export default function EditPostPage({ params }: EditPostPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">编辑文章</h1>
-          <p className="text-gray-600">修改您的博客文章</p>
-        </div>
+    <div>
+      <div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           <div className="bg-white rounded-lg shadow p-6">
